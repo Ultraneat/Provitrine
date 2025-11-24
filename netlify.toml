@@ -1,24 +1,39 @@
 [build]
-  command = "npm install --legacy-peer-deps && npm run build"
+  command = "npm install && npm run build"
   publish = ".next"
   functions = ".next/functions"
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-
 [build.environment]
+  NODE_VERSION = "18.20.0"
+  NPM_VERSION = "9.8.1"
   NEXT_USE_NETLIFY_EDGE = "true"
+  NEXT_TELEMETRY_DISABLED = "1"
+  NODE_OPTIONS = "--max_old_space_size=4096"
 
 # Configuration pour le traitement des fichiers statiques
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# Désactive la gestion des formulaires HTML par défaut
+# Redirections pour le support SPA
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+# Redirections pour le support multilingue
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
   force = false
   conditions = {Language = ["fr"], Country = []}
+
+# Paramètres de build avancés
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["@supabase/supabase-js"]
+
+[dev]
+  command = "npm run dev"
+  port = 3000
